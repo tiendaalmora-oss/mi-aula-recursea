@@ -94,6 +94,24 @@ section{padding:22px 0 4px}
 footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* Llamar la atención: instalar y avisos */
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(253,198,2,.75)}70%{box-shadow:0 0 0 12px rgba(253,198,2,0)}100%{box-shadow:0 0 0 0 rgba(253,198,2,0)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(16deg)}20%{transform:rotate(-14deg)}30%{transform:rotate(10deg)}40%{transform:rotate(-8deg)}50%{transform:rotate(4deg)}}
+.attn{animation:pulse 1.8s infinite}
+.hb{display:flex;gap:8px;align-items:center}
+.bar .logo{white-space:nowrap}
+@media(max-width:420px){header .bar:has(#bBell:not([hidden])) .lt{display:none}}
+.hb button{min-height:40px;padding:0 12px;font-size:14px}
+#bInstall{background:var(--y);color:var(--navy);animation:pulse 1.8s infinite}
+#bInstall i,.inst i{display:inline-block;font-style:normal;animation:bob 1.2s ease-in-out infinite}
+#bBell{background:var(--navy);color:#fff;animation:pulse 1.8s infinite}
+.bell{display:inline-block;animation:ring 2.4s ease-in-out infinite;transform-origin:50% 0}
+.ticks{list-style:none;padding:0;margin:0 0 12px}.ticks li{padding-left:24px;position:relative;margin-bottom:4px}.ticks li::before{content:"✓";position:absolute;left:0;color:var(--y);font-weight:900}
+.card.yel .ticks li::before{color:var(--ok)}
+.steps{margin:6px 0 12px;padding-left:22px}.steps li{margin-bottom:4px}
+.strip{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--navy);color:#dfe6f7;border-radius:14px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+.strip button{min-height:38px;padding:0 12px;font-size:13px;flex:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -147,10 +165,10 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:v
 
 <!-- Aula -->
 <div id="vHome" hidden>
-<header><div class="bar"><div class="logo"><i><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 5c3-2 5-2 7 0v12c-2-2-4-2-7 0z" fill="#062657"/><path d="M17 5c-3-2-5-2-7 0v12c2-2 4-2 7 0z" fill="#062657" opacity=".7"/></svg></i>Mi aula</div><button class="b2" id="bInstall" hidden>Guardar en mi teléfono</button></div></header>
+<header><div class="bar"><div class="logo"><i><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 5c3-2 5-2 7 0v12c-2-2-4-2-7 0z" fill="#062657"/><path d="M17 5c-3-2-5-2-7 0v12c2-2 4-2 7 0z" fill="#062657" opacity=".7"/></svg></i><span class="lt">Mi aula</span></div><div class="hb"><button id="bBell" hidden aria-label="Activar avisos"><span class="bell">🔔</span> Avisos</button><button id="bInstall" hidden><i>📲</i> Instalar</button></div></div></header>
 <main class="wrap">
 <div class="hero"><div class="hi" id="hi">Hola, profe</div><h1>Tu aula está lista. ¿Qué preparamos hoy?</h1></div>
-<div id="iosTip" class="card yel" hidden><h2>Guarda tu aula en el teléfono</h2><p>En Safari toca <b>Compartir</b> y después <b>Agregar a inicio</b>. Así la abres como una app y te llegan los avisos.</p><button class="b2" data-x="iosTip">Listo</button></div>
+<div id="instCard" class="card yel" hidden></div>
 <section><div class="sh"><h2>Tus kits</h2><p>Toca la portada para abrir sus carpetas.</p></div><div class="grid" id="gMine"></div><div id="noKits" hidden class="card"><h2>Todavía no vemos kits en este correo</h2><p>Si ya pagaste, búscala con la referencia del pago o escríbele a Ana.</p><div class="row3"><button class="b1" data-go="claim">Buscar con la referencia</button><a class="btn bw" href="#" data-wa="ayuda">Escribirle a Ana</a></div></div></section>
 <div id="slot"></div>
 <div id="giftCard" hidden></div>
@@ -325,7 +343,7 @@ function renderHome(){
   if(!lvs.includes(filter))filter='all';
   $('#fl').innerHTML=lvs.map(l=>`<button data-f="${l}" aria-pressed="${filter===l}">${l==='all'?'Todos':LV[l]}</button>`).join('');
   $('#gCat').innerHTML=avail.filter(x=>filter==='all'||lvOf(x)===filter).map(x=>card(x,false)).join('')||'<p class="mute">¡Ya tienes todo el catálogo!</p>';
-  renderSlot(d);renderGift(d);renderLadder(d);
+  renderSlot(d);renderGift(d);renderLadder(d);renderInstall();renderBell(d);
 }
 /* Un solo pedido a la vez, y recién después de que vio su kit */
 function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
@@ -337,9 +355,12 @@ function renderSlot(d){
   const avisos=d.avisosActivos||st.avisos;
   if(!avisos&&!st.giftNoPush){
     if(isIOS&&!standalone){
-      s.innerHTML=`<div class="card navy"><h2>🎁 Tienes un regalo esperándote</h2><p>Guarda el aula en tu teléfono y activa los avisos: te regalamos la <b style="color:#fff">${esc(GIFT.t)}</b> para imprimir.</p><p style="margin:0">En Safari toca <b style="color:#fff">Compartir</b> → <b style="color:#fff">Agregar a inicio</b>, ábrela desde ahí y vuelve a esta tarjeta.</p></div>`;return;
+      s.innerHTML=`<div class="card navy"><h2><span class="bell">🔔</span> Tu kit se sigue llenando de material</h2><p>Sumamos material nuevo a los kits durante el año. Para que te llegue el aviso al iPhone, primero instala el aula y después activa los avisos. 🎁 De regalo: la <b style="color:#fff">${esc(GIFT.t)}</b>.</p><ol class="steps"><li>Toca <b style="color:#fff">Compartir</b> (el cuadrito con la flecha) en Safari.</li><li>Elige <b style="color:#fff">Agregar a inicio</b>.</li><li>Abre el aula desde el ícono nuevo y vuelve a esta tarjeta.</li></ol></div>`;return;
     }
-    s.innerHTML=`<div class="card navy"><h2>🎁 Activa los avisos y llévate un regalo</h2><p>Te avisamos cuando sumamos material nuevo a tu kit (máximo 2 avisos por semana). Al activarlos te regalamos la <b style="color:#fff">${esc(GIFT.t)}</b>: ${esc(GIFT.d.toLowerCase())}</p><button class="b3 full" id="bPush">Activar avisos y recibir mi regalo</button></div>`;
+    if(st.pushDenied){
+      s.innerHTML=`<div class="card yel"><h2><span class="bell">🔔</span> Tus avisos están bloqueados</h2><p>Así no te llega el material nuevo de tu kit. Se arregla en 10 segundos:</p><ol class="steps"><li>Toca el <b>candado</b> o el ícono que está junto a la dirección, arriba.</li><li>Entra en <b>Permisos</b> o <b>Notificaciones</b> y elige <b>Permitir</b>.</li><li>Vuelve acá y toca el botón.</li></ol><button class="b1 full attn" data-push="1">Ya los permití: activar avisos</button></div>`;return;
+    }
+    s.innerHTML=`<div class="card navy"><h2><span class="bell">🔔</span> Tu kit se sigue llenando de material</h2><p>Durante el año escolar sumamos evaluaciones, planificaciones y recursos nuevos a los kits. Con los avisos activados te llega al teléfono apenas sale algo para ti. Sin avisos, te enteras tarde o no te enteras.</p><ul class="ticks"><li>Material nuevo de tu kit, apenas sale</li><li>Regalos y novedades solo para quienes ya compraron</li><li>Máximo 2 avisos por semana: nada de llenarte el teléfono</li></ul><p style="margin:0 0 12px">🎁 Y al activarlos hoy te regalamos la <b style="color:#fff">${esc(GIFT.t)}</b> para imprimir.</p><button class="b3 full attn" data-push="1"><span class="bell">🔔</span> Activar avisos y recibir mi regalo</button></div>`;
     return;
   }
   const p=d.perfil||{};const q=QUESTIONS.find(q=>p[q.k]===undefined&&!(st.perfil||{})[q.k]);
@@ -373,7 +394,10 @@ function renderLadder(d){
 function renderKit(id){
   const k=(data.kits||[]).find(x=>x.productId===id);if(!k)return go('home');
   const folders=(k.carpetas||[]).map(c=>`<a class="folder" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M2 6h7l2 2h11v12H2z" fill="#062657"/></svg></span><b>${esc(c.titulo)}</b><span class="go">Abrir ›</span></a>`).join('');
+  const av=(data&&data.avisosActivos)||st.avisos||st.giftNoPush;
+  const strip=av?'':`<div class="strip"><span><span class="bell">🔔</span> Este kit recibe material nuevo durante el año. Activa los avisos para no perderte nada.</span><button class="b3" data-push="1">Activar</button></div>`;
   $('#kitMain').innerHTML=`<div class="kh"><div class="cv">${art(k,true)}<span class="tag ok">✓ Tuyo</span></div><div><h1>${esc(shortName(k.nombre))}</h1><p class="mute" style="margin:6px 0 0">${esc(k.nombre)}</p></div></div>
+  ${strip}
   ${k.nota?`<div class="card yel" style="margin-top:0"><p style="margin:0">${esc(k.nota)}</p></div>`:''}
   <section><div class="sh"><h2>Carpetas del kit</h2><p>Se abren en Google Drive. Desde ahí descargas o imprimes lo que necesites.</p></div>
   ${k.listo&&folders?folders:`<div class="card"><h2>Estamos preparando tus carpetas</h2><p>Escríbele a Ana y te pasa el material mientras tanto.</p><a class="btn bw" href="#" data-wa="kit" data-pid="${esc(k.productId)}">Escribirle a Ana</a></div>`}</section>
@@ -422,12 +446,14 @@ async function copyText(t){
 /* Avisos */
 function b64ToU8(b){const p='='.repeat((4-b.length%4)%4);const s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0))}
 async function enablePush(btn){
-  if(DEMO){st.avisos=1;save();renderHome();toast('Modo de prueba: avisos simulados. Tu regalo está abajo.');return}
+  if(DEMO){st.avisos=1;save();ev('activo_avisos');renderHome();show('vHome');toast('Modo de prueba: avisos simulados. Tu regalo está abajo.');return}
+  if(isIOS&&!standalone){st.instHide=0;save();renderHome();show('vHome');setTimeout(()=>$('#instCard').scrollIntoView({behavior:'smooth',block:'center'}),100);return toast('En iPhone, primero instala el aula: después te deja activar los avisos.')}
   if(!pushSupported()){st.giftNoPush=1;save();renderHome();return toast('Tu teléfono no permite avisos, igual te dejamos tu regalo abajo.')}
   busy(btn,true);
   try{
     const perm=await Notification.requestPermission();
-    if(perm!=='granted'){busy(btn,false);return toast('Los avisos quedaron bloqueados. Puedes activarlos en los ajustes del navegador, en Notificaciones.')}
+    if(perm!=='granted'){busy(btn,false);st.pushDenied=1;save();renderHome();show('vHome');setTimeout(()=>$('#slot').scrollIntoView({behavior:'smooth',block:'center'}),100);return toast('Los avisos quedaron bloqueados. Te mostramos cómo permitirlos.')}
+    st.pushDenied=0;
     const reg=await navigator.serviceWorker.ready;
     const {publicKey}=await api('/avisos/clave');
     let sub=await reg.pushManager.getSubscription();
@@ -435,7 +461,7 @@ async function enablePush(btn){
     const j=sub.toJSON();
     await api('/avisos',{body:{endpoint:j.endpoint,keys:{p256dh:j.keys.p256dh,auth:j.keys.auth}}});
     st.avisos=1;save();if(data)data.avisosActivos=true;
-    renderHome();toast('¡Listo! Avisos activados. Tu regalo está abajo.');
+    renderHome();show('vHome');toast('¡Listo! Avisos activados. Tu regalo está abajo.');
     setTimeout(()=>{const g=$('#giftCard');g&&g.scrollIntoView({behavior:'smooth',block:'center'})},300);
   }catch(x){busy(btn,false);toast(x.mensaje||'No pudimos activar los avisos en este teléfono.')}
 }
@@ -460,7 +486,9 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-mega]')){ev('toco_oferta',{productId:'mega_pack',destino:'whatsapp'});return openWa(null,`Hola Ana, estoy interesado en el Mega Pack. Ya tengo kits en mi aula (${st.email||''}).`)}
   const w=t.closest('[data-wa]');if(w){e.preventDefault();const pid=w.dataset.pid||null;
     return openWa(pid,w.dataset.wa==='kit'?`Hola Ana, entré a mi aula (${st.email||''}) y mi kit todavía no tiene carpetas.`:`Hola Ana, necesito ayuda para entrar a mi aula Recursea${st.email?' ('+st.email+')':''}.`)}
-  if(t.id==='bPush')return enablePush(t);
+  const pb=t.closest('[data-push]')||t.closest('#bBell');if(pb)return enablePush(pb);
+  if(t.closest('[data-install]')||t.closest('#bInstall'))return doInstall();
+  if(t.closest('[data-insthide]')){st.instHide=Date.now();save();renderInstall();return}
   const a=t.closest('[data-ans]');if(a){const [key,v]=a.dataset.ans.split('|');st.perfil={...(st.perfil||{}),[key]:v};save();
     if(data){data.perfil={...(data.perfil||{}),[key]:v}}
     api('/perfil',{body:{[key]:v}}).catch(()=>{});renderSlot(data||st.cache);toast('¡Gracias, profe!');return}
@@ -477,11 +505,33 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true
 $('#out').addEventListener('click',async e=>{e.preventDefault();try{await api('/salir',{body:{}})}catch(x){}logoutLocal()});
 function logoutLocal(){const em=st.email;st={email:em};save();data=null;go('mail')}
 
-/* Instalar */
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#bInstall').hidden=false});
-$('#bInstall').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('#bInstall').hidden=true});
-addEventListener('appinstalled',()=>{ev('instalo_app');$('#bInstall').hidden=true});
-if(isIOS&&!standalone&&!st.iosTipSeen)$('#iosTip').hidden=false;
+/* Instalar: botón que se mueve + tarjeta con pasos (también donde Chrome no ofrece instalar solo) */
+function installSteps(){
+  if(installEvt)return '';
+  if(isIOS)return '<ol class="steps"><li>Toca <b>Compartir</b> (el cuadrito con la flecha) abajo en Safari.</li><li>Elige <b>Agregar a inicio</b> y toca <b>Agregar</b>.</li></ol>';
+  return '<ol class="steps"><li>Toca el menú <b>⋮</b> arriba a la derecha de Chrome.</li><li>Elige <b>Instalar aplicación</b> o <b>Agregar a pantalla principal</b>.</li></ol>';
+}
+function renderInstall(){
+  const can=!standalone&&!st.installed;
+  $('#bInstall').hidden=!can;
+  const c=$('#instCard');
+  // "Más tarde" la esconde 3 días; el botón de arriba sigue moviéndose
+  if(!can||(st.instHide&&Date.now()-st.instHide<3*864e5)){c.hidden=true;return}
+  c.hidden=false;
+  c.innerHTML=`<h2><span class="inst"><i>📲</i></span> Instala tu aula en el teléfono</h2><p>Queda como una app con su ícono: la abres de un toque, sin buscar el correo, y te llegan los avisos del material nuevo.</p>${installSteps()}<div class="row3">${installEvt?'<button class="b1 attn" data-install="1">Instalar ahora</button>':''}<button class="b2" data-insthide="1">Más tarde</button></div>`;
+}
+async function doInstall(){
+  if(installEvt){installEvt.prompt();const r=await installEvt.userChoice.catch(()=>({}));installEvt=null;if(r&&r.outcome==='accepted'){st.installed=1;save()}renderInstall();return}
+  st.instHide=0;save();if($('#vHome').hidden)show('vHome');renderInstall();
+  setTimeout(()=>$('#instCard').scrollIntoView({behavior:'smooth',block:'center'}),100);
+  toast(isIOS?'Toca Compartir y luego "Agregar a inicio".':'Toca el menú ⋮ de Chrome y luego "Instalar aplicación".');
+}
+function renderBell(d){
+  const need=st.seenKit&&(d.kits||[]).length&&!(d.avisosActivos||st.avisos||st.giftNoPush);
+  $('#bBell').hidden=!need;
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall()});
+addEventListener('appinstalled',()=>{st.installed=1;save();ev('instalo_app');renderInstall()});
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
