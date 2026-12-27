@@ -84,6 +84,12 @@ section{padding:22px 0 4px}
 .sheet h2{font-size:22px}
 .price{font-size:28px;font-weight:800;color:var(--navy);margin:8px 0}
 .sheet ul{padding-left:20px;margin:0 0 10px}
+.desc{font-size:15px;line-height:1.5;max-height:9.5em;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+.desc.open{max-height:none;-webkit-mask-image:none;mask-image:none}
+.more{background:none;color:var(--navy);padding:0;min-height:36px;font-size:14px}
+.pay{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:center;background:#f6f7fb;border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:6px}
+.pay span{font-size:13px;color:var(--mute);font-weight:700}.pay b{color:var(--navy);font-size:16px;overflow-wrap:anywhere}
+.cp{min-height:38px;padding:0 12px;background:var(--navy);color:#fff;font-size:13px;border-radius:10px}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;max-width:min(92vw,460px);box-shadow:0 12px 30px rgba(0,0,0,.3);font-weight:700}
 footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
@@ -379,10 +385,38 @@ async function openKit(id){
   ev('abrio_kit',{productId:id});
   if(!st.seenKit){st.seenKit=1;save()}
 }
-function buySheet(x){
-  const ov=$('#ov');
-  ov.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(x.nombre)}"><div class="top"><div class="cv">${art(x,false)}</div><div><div class="mute" style="font-weight:800;font-size:13px">${esc(LV[lvOf(x)])}</div><h2>${esc(shortName(x.nombre))}</h2></div></div><ul><li>Planificación y evaluaciones listas para usar</li><li>Word editable y PDF para imprimir</li><li>Se abre acá mismo, en tu aula, apenas Ana confirma tu pago</li></ul><div class="price">${esc(x.precio||'')}</div><button class="btn bw full" data-wabuy="${esc(x.productId)}">Lo quiero: escribirle a Ana</button><button class="b2 full" style="margin-top:8px" data-close="1">Ahora no</button></div>`;
+/* Datos de pago: los mismos que manda hoy el bot del CRM (base de conocimiento, 27-12). */
+const PAY={banco:'Banco de Venezuela (0102)',telefono:'04242061590',cedula:'17907078',titular:'Carlos Rojas',usdt:'8 USDT',binanceId:'542189435'};
+let DESC=null;
+async function getDesc(){if(DESC)return DESC;try{DESC=await (await fetch('desc.json')).json()}catch(e){DESC={}}return DESC}
+const fmtDesc=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const digits=s=>String(s||'').replace(/[^\d,]/g,'').replace(/,.*$/,'');
+let buying=null;
+async function buySheet(x){
+  buying=x;const ov=$('#ov');
+  const d=x.descripcion||(await getDesc())[x.productId]||'';
+  const row=(k,v,c)=>`<div class="pay"><span>${k}</span><b>${esc(v)}</b><button class="cp" data-copy="${esc(c||v)}">Copiar</button></div>`;
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(x.nombre)}">
+  <div class="top"><div class="cv">${art(x,false)}</div><div><div class="mute" style="font-weight:800;font-size:13px">${esc(LV[lvOf(x)])}</div><h2>${esc(shortName(x.nombre))}</h2><div class="price">${esc(x.precio||'')}</div></div></div>
+  ${d?`<div class="desc" id="desc">${fmtDesc(d)}</div><button class="more" id="more">Ver todo lo que trae ▾</button>`:'<ul><li>Planificación y evaluaciones listas para usar</li><li>Word editable y PDF para imprimir</li></ul>'}
+  <p class="mute" style="font-size:14px;margin:10px 0">Se abre acá mismo, en tu aula, apenas confirmamos tu pago.</p>
+  <div id="step1"><button class="b3 full" data-pay="1">Lo quiero</button><button class="b2 full" style="margin-top:8px" data-close="1">Ahora no</button></div>
+  <div id="step2" hidden>
+   <h3 style="margin:14px 0 4px">1. Haz tu Pago Móvil</h3><p class="mute" style="margin:0 0 8px;font-size:14px">Toca "Copiar" y pégalo en la app de tu banco.</p>
+   ${row('Banco',PAY.banco,'0102')}${row('Teléfono',PAY.telefono)}${row('Cédula',PAY.cedula)}${row('Monto',x.precio||'',digits(x.precio))}
+   <p class="mute" style="font-size:13px;margin:4px 0 8px">Titular: ${esc(PAY.titular)}. ¿Pagas con Binance? ${esc(PAY.usdt)} · ID ${esc(PAY.binanceId)} <a href="#" data-copy="${PAY.binanceId}">copiar ID</a></p>
+   <button class="b2 full" data-copy="all">Copiar todos los datos juntos</button>
+   <h3 style="margin:16px 0 4px">2. Envía tu comprobante</h3>
+   <label for="pref">Referencia del pago (opcional)</label><input id="pref" inputmode="numeric" placeholder="Ej. 004512345678">
+   <button class="btn bw full" style="margin-top:10px" data-paid="1">Ya pagué: enviar comprobante por WhatsApp</button>
+   <p class="mute" style="font-size:13px;margin:8px 0 0">Se abre WhatsApp con tu mensaje listo: solo adjunta la captura del pago y toca enviar. Apenas lo confirmamos, el kit se abre solo en tu aula.</p>
+   <p style="font-size:14px;margin:12px 0 0"><a href="#" data-wabuy="${esc(x.productId)}">¿Tienes una duda antes de pagar? Escríbenos</a></p>
+  </div></div>`;
   ov.hidden=false;
+  const ds=$('#desc'),mb=$('#more');if(ds&&mb){if(ds.scrollHeight<=ds.clientHeight+4)mb.hidden=true;mb.onclick=()=>{ds.classList.add('open');mb.hidden=true}}
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
 }
 
 /* Avisos */
@@ -412,8 +446,17 @@ document.addEventListener('click',e=>{
   const g=t.closest('[data-go]');if(g){e.preventDefault();return go(g.dataset.go)}
   const k=t.closest('[data-kit]');if(k)return openKit(k.dataset.kit);
   const b=t.closest('[data-buy]');if(b){const x=((data||st.cache).catalogo||[]).find(c=>c.productId===b.dataset.buy);if(x){buySheet(x);ev('toco_oferta',{productId:x.productId,destino:'ficha'})}return}
-  const wb=t.closest('[data-wabuy]');if(wb){const x=((data||st.cache).catalogo||[]).find(c=>c.productId===wb.dataset.wabuy);
-    ev('toco_oferta',{productId:x.productId,destino:'whatsapp'});openWa(x.productId,`Hola Ana, estoy interesado en el kit de ${shortName(x.nombre)}. Lo vi en mi aula (${st.email||''}).`);$('#ov').hidden=true;return}
+  const wb=t.closest('[data-wabuy]');if(wb){e.preventDefault();const x=((data||st.cache).catalogo||[]).find(c=>c.productId===wb.dataset.wabuy);
+    ev('toco_oferta',{productId:x.productId,destino:'whatsapp'});openWa(x.productId,`Hola Ana, estoy interesado en el kit de ${shortName(x.nombre)}. Lo vi en mi aula (${st.email||''}).`);return}
+  if(t.closest('[data-pay]')&&buying){$('#step1').hidden=true;$('#step2').hidden=false;ev('vio_pago',{productId:buying.productId});setTimeout(()=>$('#step2').scrollIntoView({behavior:'smooth',block:'start'}),50);return}
+  const cp=t.closest('[data-copy]');if(cp&&buying){e.preventDefault();
+    const v=cp.dataset.copy==='all'?`Pago Móvil\nBanco: ${PAY.banco}\nTeléfono: ${PAY.telefono}\nCédula: ${PAY.cedula}\nMonto: ${buying.precio||''}`:cp.dataset.copy;
+    copyText(v).then(()=>toast(cp.dataset.copy==='all'?'Copiamos todos los datos. Pégalos donde los necesites.':'Copiado: '+v));
+    ev('copio_dato_pago',{productId:buying.productId,destino:cp.dataset.copy==='all'?'todos':cp.closest('.pay')?cp.closest('.pay').querySelector('span').textContent:'binance'});return}
+  if(t.closest('[data-paid]')&&buying){const x=buying,ref=($('#pref').value||'').replace(/\D/g,'');
+    ev('reporto_pago',{productId:x.productId,destino:'whatsapp',datos:{referencia:ref||null,monto:x.precio||null,nombre:x.nombre}});
+    openWa(x.productId,`Hola, ya hice el Pago Móvil del kit de ${shortName(x.nombre)} (${x.precio||''}).${ref?' Referencia: '+ref+'.':''}${st.email?' Mi correo del aula es '+st.email+'.':''} Te adjunto el comprobante 👇`);
+    toast('Adjunta la captura del pago en WhatsApp y envíala.');return}
   if(t.closest('[data-mega]')){ev('toco_oferta',{productId:'mega_pack',destino:'whatsapp'});return openWa(null,`Hola Ana, estoy interesado en el Mega Pack. Ya tengo kits en mi aula (${st.email||''}).`)}
   const w=t.closest('[data-wa]');if(w){e.preventDefault();const pid=w.dataset.pid||null;
     return openWa(pid,w.dataset.wa==='kit'?`Hola Ana, entré a mi aula (${st.email||''}) y mi kit todavía no tiene carpetas.`:`Hola Ana, necesito ayuda para entrar a mi aula Recursea${st.email?' ('+st.email+')':''}.`)}
@@ -448,7 +491,7 @@ if(DEMO){
   bn.style.cssText='background:#fff3c4;color:#5c3d00;padding:10px 16px;font-size:14px;border-bottom:1px solid #f3dd84';
   bn.innerHTML='<b>Modo de prueba</b>: datos de muestra, no toca el CRM ni manda nada. Ver como profe con: <a href="#" data-demok="1797867341963">1 kit</a> · <a href="#" data-demok="1797867341963,1787716961409,1791595046030">3 kits</a> · <a href="#" data-demoreset="1">empezar de cero</a>';
   $('#vHome').prepend(bn);
-  st.token=st.token||'prueba';save();
+  st.token=st.token||'prueba';st.email=st.email||'profe.prueba@recurseapro.online';save();
 }
 (async()=>{
   if(!st.token){$('#mail').value=new URLSearchParams(location.search).get('correo')||st.email||'';return show('vMail')}
