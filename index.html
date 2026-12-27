@@ -239,7 +239,7 @@ const DEMO_FILES={"1787716961409":{
 const DEMO_FOLDERS={"1797867341963":["Bienvenida y ruta del kit","Arte y Patrimonio · 1er año","Arte y Patrimonio · 2do año","Orientación y Convivencia · 1er año","Orientación y Convivencia · 2do año","Orientación y Convivencia · 3er año","Orientación y Convivencia · 4to año","Orientación y Convivencia · 5to año","Carpeta administrativa del profesor guía","Regalos exclusivos del docente"],"1787716961409":["Planificación por momentos","Evaluaciones con solucionario","Fichas de trabajo","Regalos"],"1791595046030":["Planificación por momentos","Evaluaciones con solucionario","Mapas y láminas","Regalos"]};
 function demoYo(){
   const owned=st.demoKits||['1797867341963'];
-  const kits=owned.map(id=>{const c=DEMO_CAT.find(x=>x[0]===id);return {productId:id,nombre:c[1],categoria:c[3],nivel:null,portada:null,desde:'2026-12-01',nota:null,listo:true,carpetas:DEMO_KIT[id]?DEMO_KIT[id].map(c=>({...c,url:'#prueba',archivos:c.archivos.map(a=>({...a,formatos:a.formatos.map(f=>({...f,url:'#prueba'}))}))})):(DEMO_FOLDERS[id]||['Material del kit']).map(t=>{const f=(DEMO_FILES[id]||{})[t];return f?{titulo:t,url:'#prueba',descripcion:f.d,archivos:f.a.map(a=>({titulo:a[0],descripcion:a[1],tipo:a[2],bytes:a[3],grupo:a[4],url:'#prueba'}))}:{titulo:t,url:'#prueba'}})}});
+  const kits=owned.map(id=>{const c=DEMO_CAT.find(x=>x[0]===id);return {productId:id,nombre:c[1],categoria:c[3],nivel:null,portada:null,desde:'2026-12-01',nota:null,listo:true,carpetas:DEMO_KIT[id]?[{titulo:'Abrir el kit completo',url:'#prueba'}].concat(DEMO_KIT[id]).map(c=>({...c,url:'#prueba',archivos:(c.archivos||[]).map(a=>({...a,formatos:a.formatos.map(f=>({...f,url:'#prueba'}))}))})):(DEMO_FOLDERS[id]||['Material del kit']).map(t=>{const f=(DEMO_FILES[id]||{})[t];return f?{titulo:t,url:'#prueba',descripcion:f.d,archivos:f.a.map(a=>({titulo:a[0],descripcion:a[1],tipo:a[2],bytes:a[3],grupo:a[4],url:'#prueba'}))}:{titulo:t,url:'#prueba'}})}});
   return {email:'profe.prueba@recurseapro.online',perfil:st.demoPerfil||null,avisosActivos:!!st.avisos,
     resumen:{kits:kits.length,segmento:kits.length>1?'varios_kits':'un_kit',primeraCompra:'2026-12-01'},kits,
     catalogo:DEMO_CAT.map(c=>({productId:c[0],nombre:c[1],precio:c[2],categoria:c[3],nivel:null,portada:null,link:null,tengo:owned.includes(c[0])}))};
@@ -451,7 +451,8 @@ function renderFolder(id,ci){
     return `<div class="file fx">${info}<span class="fmts">${fm.map(f=>`<a class="fmt" href="${esc(f.url)}" target="_blank" rel="noopener" data-doc="${esc(a.titulo+' · '+f.etiqueta)}" style="--c:${ti(f.tipo)[1]}">${esc(f.etiqueta)}${f.bytes?`<i>${fsize(f.bytes)}</i>`:''}</a>`).join('')}</span></span></div>`};
   const many=groups.length>1||groups[0];
   const ndocs=g=>c.archivos.filter(a=>G(a)===g).length;
-  const n=(k.carpetas||[]).length,prev=ci>0?ci-1:null,next=ci<n-1?ci+1:null;
+  const okc=(k.carpetas||[]).map((x,i)=>Array.isArray(x.archivos)&&x.archivos.length?i:-1).filter(i=>i>=0),pos=okc.indexOf(ci);
+  const prev=pos>0?okc[pos-1]:null,next=pos>=0&&pos<okc.length-1?okc[pos+1]:null;
   $('#kBack').textContent='← Volver al kit';
   $('#kitMain').innerHTML=`${crumbs([['Mi aula','#'],[shortName(k.nombre),'#kit/'+id],[c.titulo,'']])}
   <h1 style="font-size:clamp(22px,5.5vw,32px);margin:6px 0 6px">${esc(c.titulo)}</h1>
@@ -465,7 +466,8 @@ function renderKit(id){
   const k=(data.kits||[]).find(x=>x.productId===id);if(!k)return go('home');
   $('#kBack').textContent='← Volver a mi aula';
   const nav=hasFiles(k);
-  const folders=(k.carpetas||[]).map((c,ci)=>Array.isArray(c.archivos)&&c.archivos.length
+  // Kit con documentos: no se muestra ninguna carpeta que abra Drive entero (ej. "Abrir el kit completo")
+  const folders=(k.carpetas||[]).map((c,ci)=>nav&&!(Array.isArray(c.archivos)&&c.archivos.length)?'':Array.isArray(c.archivos)&&c.archivos.length
     ?`<button class="folder" data-nav="#kit/${esc(id)}/${ci}"><span class="ic">${FICON}</span><span><b>${esc(c.titulo)}</b><small>${esc([c.descripcion,c.archivos.length+' documentos'].filter(Boolean).join(' · '))}</small></span><span class="go">Ver ›</span></button>`
     :`<a class="folder" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="ic">${FICON}</span><span><b>${esc(c.titulo)}</b></span><span class="go">Abrir ›</span></a>`).join('');
   const av=(data&&data.avisosActivos)||st.avisos||st.giftNoPush;
