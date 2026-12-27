@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mi aula Recursea</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Tu aula Recursea: tus kits docentes, sus carpetas y todo el catálogo en un solo lugar.">
+<meta name="theme-color" content="#062657">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi aula">
+<style>
+:root{--bg:#fffaf0;--ink:#152340;--mute:#6b7690;--navy:#062657;--y:#fdc602;--coral:#ff7a59;--ok:#2f9e6d;--card:#fff;--line:rgba(6,38,87,.1);--sh:rgba(6,38,87,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{color:var(--navy);line-height:1.12;margin:0;font-weight:800}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:13px;min-height:46px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:800}
+.b1{background:var(--navy);color:#fff}.b2{background:transparent;color:var(--navy);border:2px solid var(--line)}.b3{background:var(--y);color:var(--navy)}.bw{background:#25d366;color:#08331a}
+.full{width:100%}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+[hidden]{display:none!important}
+a{color:var(--navy)}
+input{width:100%;font:inherit;font-size:18px;min-height:52px;padding:0 14px;border-radius:13px;border:2px solid rgba(6,38,87,.18);background:#fff;color:var(--ink)}
+label{display:block;font-weight:800;font-size:14px;margin:0 0 6px}
+.err{color:#c0392b;font-size:14px;margin-top:8px}
+.mute{color:var(--mute)}
+/* Entrada */
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(circle at 85% 12%,var(--y) 0 70px,transparent 71px),radial-gradient(circle at 8% 95%,var(--coral) 0 120px,transparent 121px),var(--navy)}
+.lc{width:100%;max-width:420px;background:var(--bg);border-radius:20px;padding:28px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.lc h1{font-size:30px;margin:14px 0 8px}
+.lc p{margin:0 0 16px;color:var(--mute)}
+.lc .btn,.lc button{margin-top:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--navy)}
+.logo i{width:32px;height:32px;border-radius:9px;background:var(--y);display:grid;place-items:center}
+.code{letter-spacing:10px;text-align:center;font-size:28px;font-weight:800}
+.links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:16px;font-size:14px}
+.links a{color:var(--navy);font-weight:700}
+/* Aula */
+header{position:sticky;top:0;z-index:5;background:rgba(255,250,240,.95);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+.hero{padding:22px 0 6px}
+.hero .hi{font-weight:800;color:var(--mute);font-size:14px}
+.hero h1{font-size:clamp(26px,6vw,40px);margin-top:4px}
+section{padding:22px 0 4px}
+.sh{margin-bottom:12px}.sh h2{font-size:22px}.sh p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.it{display:flex;flex-direction:column;gap:6px}
+.cv{position:relative;display:block;width:100%;padding:0;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#dfe3ee;box-shadow:0 8px 22px var(--sh);text-align:start;min-height:0}
+.cv img,.cv video,.cv svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv h3{position:absolute;left:0;right:0;bottom:0;padding:40px 12px 12px;color:#fff;font-size:15px;background:linear-gradient(180deg,transparent,rgba(4,14,40,.78))}
+.tag{position:absolute;top:8px;right:8px;font:800 12px system-ui,sans-serif;padding:3px 9px;border-radius:99px;color:#fff;background:var(--navy)}
+.tag.ok{background:var(--ok)}.tag.lk{background:#fff;color:var(--ink)}
+.lock img,.lock svg{filter:grayscale(.45) brightness(.97)}
+.meta{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:6px}.meta b{color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 22px var(--sh);margin-top:16px}
+.card h2{font-size:20px;margin-bottom:6px}.card p{margin:0 0 12px}
+.card.navy{background:var(--navy);color:#dfe6f7;border:0}.card.navy h2{color:#fff}
+.card.yel{background:#fff3c4;border-color:#f3dd84}
+.row3{display:flex;flex-wrap:wrap;gap:8px}
+.row3 button{flex:1 1 90px}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.fl button{min-height:40px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--navy);font-size:14px}
+.fl button[aria-pressed=true]{background:var(--navy);color:#fff}
+.offer{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
+/* Kit */
+.kh{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;margin:16px 0}
+.kh h1{font-size:clamp(22px,5vw,34px)}
+.folder{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-decoration:none;color:var(--ink)}
+.folder .ic{width:42px;height:42px;border-radius:11px;background:var(--y);display:grid;place-items:center}
+.folder b{font-weight:800;color:var(--navy)}
+.folder span.go{font-weight:800;color:var(--navy);font-size:14px;white-space:nowrap}
+.back{background:none;color:var(--navy);padding:0}
+/* Ficha */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(5,12,34,.6);display:grid;place-items:end center;padding:0}
+.sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:700px){.ov{place-items:center}.sheet{border-radius:22px}}
+.sheet .top{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}
+.sheet h2{font-size:22px}
+.price{font-size:28px;font-weight:800;color:var(--navy);margin:8px 0}
+.sheet ul{padding-left:20px;margin:0 0 10px}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;max-width:min(92vw,460px);box-shadow:0 12px 30px rgba(0,0,0,.3);font-weight:700}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Entrada: correo -->
+<div class="gate" id="vMail" hidden>
+<form class="lc" id="fMail" novalidate>
+<div class="logo"><i><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 5c3-2 5-2 7 0v12c-2-2-4-2-7 0z" fill="#062657"/><path d="M17 5c-3-2-5-2-7 0v12c2-2 4-2 7 0z" fill="#062657" opacity=".7"/></svg></i>Recursea</div>
+<h1>Entra a tu aula</h1>
+<p>Escribe el correo que diste cuando compraste. Te mandamos un código de 6 números.</p>
+<label for="mail">Tu correo</label>
+<input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com" required>
+<div class="err" id="eMail" hidden></div>
+<button class="b1 full" type="submit" id="bMail">Enviarme el código</button>
+<div class="links"><a href="#" data-go="claim">No encuentro mi compra</a><a href="#" data-wa="ayuda">Ayuda por WhatsApp</a></div>
+</form>
+</div>
+
+<!-- Entrada: código -->
+<div class="gate" id="vCode" hidden>
+<form class="lc" id="fCode" novalidate>
+<div class="logo"><i><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 5c3-2 5-2 7 0v12c-2-2-4-2-7 0z" fill="#062657"/><path d="M17 5c-3-2-5-2-7 0v12c2-2 4-2 7 0z" fill="#062657" opacity=".7"/></svg></i>Recursea</div>
+<h1>Revisa tu correo</h1>
+<p>Si <b id="cMail"></b> tiene compras, te llegó un código de 6 números. Si no lo ves en 2 minutos, mira en Spam o Promociones.</p>
+<label for="code">Código</label>
+<input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="······">
+<div class="err" id="eCode" hidden></div>
+<button class="b1 full" type="submit" id="bCode">Entrar</button>
+<div class="links"><a href="#" id="again">Mandarme otro código</a><a href="#" data-go="mail">Cambiar correo</a></div>
+<div class="links"><a href="#" data-go="claim">No me llega nada: no encuentro mi compra</a></div>
+</form>
+</div>
+
+<!-- No encuentro mi compra -->
+<div class="gate" id="vClaim" hidden>
+<form class="lc" id="fClaim" novalidate>
+<div class="logo"><i><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 5c3-2 5-2 7 0v12c-2-2-4-2-7 0z" fill="#062657"/><path d="M17 5c-3-2-5-2-7 0v12c2-2 4-2 7 0z" fill="#062657" opacity=".7"/></svg></i>Recursea</div>
+<h1>Busquemos tu compra</h1>
+<p>Escribe tu correo y la referencia del Pago Móvil con el que pagaste. Si la encontramos, te llega el código a ese correo.</p>
+<label for="cmail">Tu correo</label>
+<input id="cmail" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com">
+<label for="ref" style="margin-top:12px">Referencia del pago</label>
+<input id="ref" inputmode="numeric" placeholder="Ej. 004512345678">
+<div class="err" id="eClaim" hidden></div>
+<button class="b1 full" type="submit" id="bClaim">Buscar mi compra</button>
+<div id="claimNo" hidden><p style="margin:14px 0 0;color:var(--ink)">No la encontramos con esos datos. Escríbele a Ana y te la deja lista.</p><a class="btn bw full" href="#" data-wa="ayuda">Escribirle a Ana</a></div>
+<div class="links"><a href="#" data-go="mail">Volver</a></div>
+</form>
+</div>
+
+<!-- Aula -->
+<div id="vHome" hidden>
+<header><div class="bar"><div class="logo"><i><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 5c3-2 5-2 7 0v12c-2-2-4-2-7 0z" fill="#062657"/><path d="M17 5c-3-2-5-2-7 0v12c2-2 4-2 7 0z" fill="#062657" opacity=".7"/></svg></i>Mi aula</div><button class="b2" id="bInstall" hidden>Guardar en mi teléfono</button></div></header>
+<main class="wrap">
+<div class="hero"><div class="hi" id="hi">Hola, profe</div><h1>Tu aula está lista. ¿Qué preparamos hoy?</h1></div>
+<div id="iosTip" class="card yel" hidden><h2>Guarda tu aula en el teléfono</h2><p>En Safari toca <b>Compartir</b> y después <b>Agregar a inicio</b>. Así la abres como una app y te llegan los avisos.</p><button class="b2" data-x="iosTip">Listo</button></div>
+<section><div class="sh"><h2>Tus kits</h2><p>Toca la portada para abrir sus carpetas.</p></div><div class="grid" id="gMine"></div><div id="noKits" hidden class="card"><h2>Todavía no vemos kits en este correo</h2><p>Si ya pagaste, búscala con la referencia del pago o escríbele a Ana.</p><div class="row3"><button class="b1" data-go="claim">Buscar con la referencia</button><a class="btn bw" href="#" data-wa="ayuda">Escribirle a Ana</a></div></div></section>
+<div id="slot"></div>
+<div id="giftCard" hidden></div>
+<div id="ladder"></div>
+<section><div class="sh"><h2>Todo el catálogo Recursea</h2><p>Lo que todavía no tienes aparece con candado. Se abre acá apenas Ana confirma tu pago.</p></div><div class="fl" id="fl" role="group" aria-label="Filtrar"></div><div class="grid" id="gCat"></div></section>
+<footer><p>Contenido digital para uso del docente que lo compró.</p><p><a href="#" data-wa="ayuda">¿Dudas? Escríbele a Ana por WhatsApp</a> · <a href="#" id="out">Salir</a></p></footer>
+</main>
+</div>
+
+<!-- Kit -->
+<div id="vKit" hidden>
+<header><div class="bar"><button class="back" data-go="home">← Volver a mi aula</button><div class="logo">Recursea</div></div></header>
+<main class="wrap" id="kitMain"></main>
+</div>
+
+<div class="ov" id="ov" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(()=>{
+const API='https://core.ai.ingeniodigital.shop/aula/recursea';
+const WA_DEFAULT='584221760885';
+// Mismo número que usa hoy la landing de cada kit (así cae en el chat que lo atiende).
+const WA_BY_ID={'1788829369940':'584242061590','1795455020580':'584242061590','1795463803032':'584242061590','1795785671451':'584242061590'};
+// Portada local por producto del CRM (el CRM todavía no manda portadas).
+const COVER_BY_ID={'1787716961409':'mate','1787748772304':'fis','1788286204332':'ingbach','1788402206916':'qui','1788829369940':'bio','1789044171919':'inicial','1789698841265':'biblico','1790184693999':'robot','1790273470028':'cas','1791595046030':'ghc','1795275894104':'canto','1795455020580':'efsec','1795463803032':'integral','1795614276424':'ingpri','1795785671451':'efpri','1797867341963':'arte1'};
+const COVER_BY_NAME=[[/matem/i,'mate'],[/f[ií]sica(?!.*educ)/i,'fis'],[/qu[ií]mica/i,'qui'],[/biolog/i,'bio'],[/preescolar|inicial/i,'inicial'],[/b[ií]blic/i,'biblico'],[/rob[oó]tic/i,'robot'],[/castellano/i,'cas'],[/ghc|fsn/i,'ghc'],[/canto/i,'canto'],[/educaci[oó]n f[ií]sica.*primaria/i,'efpri'],[/educaci[oó]n f[ií]sica/i,'efsec'],[/integral/i,'integral'],[/ingl[eé]s.*primaria/i,'ingpri'],[/ingl[eé]s/i,'ingbach'],[/arte/i,'arte1'],[/inclusiv/i,'inclusiva'],[/innovaci/i,'innov']];
+const LV={pri:'Primaria e Inicial',bach:'Bachillerato',otros:'Otros'};
+const QUESTIONS=[
+ {k:'marcaPersonal',q:'¿Te gustaría darte a conocer como docente en redes, con tu propia marca personal?'},
+ {k:'paginaWeb',q:'¿Te serviría tener tu propia página web para ofrecer tus clases o tus materiales?'},
+ {k:'sistemas',q:'¿Te gustaría un sistema que te ordene notas, asistencia y representantes sin papeles?'}
+];
+const GIFT={t:'Agenda del docente · enero a julio 2027',d:'Calendario mes a mes, planificación semanal, asistencia, notas por momento y reunión con representantes. 14 hojas para imprimir.',file:'regalo-agenda-docente-2027.pdf'};
+const KEY='recursea-aula';
+
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let data=null,fetchedAt=0,filter='all',sentOffer=false,installEvt=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const conn=navigator.connection||{};
+const richMedia=!conn.saveData&&!/2g/.test(conn.effectiveType||'');
+
+/* ---------- servidor ---------- */
+async function api(path,opt={}){
+  const h={'Content-Type':'application/json'};if(st.token)h.Authorization='Bearer '+st.token;
+  let r;
+  try{r=await fetch(API+path,{method:opt.method||(opt.body?'POST':'GET'),headers:h,body:opt.body?JSON.stringify(opt.body):undefined})}
+  catch(e){throw {mensaje:'No hay conexión. Revisa tus datos o el wifi y prueba otra vez.',offline:true}}
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&st.token&&!opt.noAuthReset){logoutLocal();throw {mensaje:j.mensaje||'Tu sesión venció. Entra con tu correo.'}}
+  if(!r.ok||j.ok===false)throw {mensaje:j.mensaje||'Algo falló. Prueba en un momento.',status:r.status};
+  return j;
+}
+function ev(tipo,extra={}){if(!st.token)return;api('/evento',{body:{tipo,...extra}}).catch(()=>{})}
+async function loadMe(){
+  const j=await api('/yo');data=j;fetchedAt=Date.now();
+  // Copia para abrir rápido sin señal: SIN los enlaces de carpetas (vencen a las 24 h).
+  st.cache={...j,kits:(j.kits||[]).map(k=>({...k,carpetas:[]}))};save();
+  return j;
+}
+const fresh=()=>data&&Date.now()-fetchedAt<20*3600*1000;
+
+/* ---------- utilidades ---------- */
+function coverOf(x){
+  let c=COVER_BY_ID[x.productId];
+  if(!c)for(const [re,v] of COVER_BY_NAME)if(re.test(x.nombre||'')){c=v;break}
+  return c;
+}
+function art(x,motion){
+  if(x.portada)return `<img src="${esc(x.portada)}" alt="" loading="lazy" decoding="async">`;
+  const c=coverOf(x);
+  if(c&&motion&&richMedia)return `<video muted loop autoplay playsinline preload="none" poster="p/${c}.webp" src="p/${c}.mp4"></video>`;
+  if(c)return `<img src="p/${c}.webp" alt="" loading="lazy" decoding="async" width="270" height="480">`;
+  const h=[...String(x.nombre||'x')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%360;
+  return `<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="90" height="160" fill="hsl(${h} 55% 42%)"/><circle cx="72" cy="28" r="40" fill="#fff" opacity=".12"/><g transform="translate(45 66)"><path d="M0,-14 C-10,-20 -22,-20 -29,-16 v34 c7,-4 19,-4 29,2z" fill="#fff"/><path d="M0,-14 C10,-20 22,-20 29,-16 v34 c-7,-4 -19,-4 -29,2z" fill="#f1e8d6"/></g></svg>`;
+}
+const lvOf=x=>{const c=(x.nivel||x.categoria||'').toLowerCase();return /primaria|preescolar|inicial/.test(c)?'pri':/bachiller|secundaria/.test(c)?'bach':'otros'};
+const shortName=n=>String(n||'').replace(/\s*·.*$/,'').replace(/^(mega\s*kit\s+|kit\s+|megakit\s+|megapack\s+)?(docente\s+)?(de\s+|para\s+)?/i,'').replace(/\s+venezuela$/i,'').trim()||n;
+function waLink(productId,text){
+  const num=WA_BY_ID[productId]||WA_DEFAULT;
+  return 'https://wa.me/'+num+'?text='+encodeURIComponent(text);
+}
+function openWa(productId,text){
+  const u=waLink(productId,text);
+  const w=window.open(u,'_blank','noopener');if(!w)location.href=u;
+}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3600)}
+function busy(btn,on,label){if(on){btn.dataset.l=btn.textContent;btn.disabled=true;btn.innerHTML='<span class="spin"></span>'}else{btn.disabled=false;btn.textContent=label||btn.dataset.l}}
+function showErr(id,m){const e=$(id);e.textContent=m;e.hidden=!m}
+const validMail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
+
+/* ---------- pantallas ---------- */
+const VIEWS=['vMail','vCode','vClaim','vHome','vKit'];
+function show(v){for(const s of VIEWS)$('#'+s).hidden=s!==v;scrollTo(0,0);
+  const f={vMail:'#mail',vCode:'#code',vClaim:'#cmail'}[v];if(f)setTimeout(()=>$(f).focus(),50)}
+function go(where){
+  if(where==='mail'){$('#mail').value=st.email||'';show('vMail')}
+  else if(where==='claim'){$('#cmail').value=$('#mail').value||st.email||'';$('#claimNo').hidden=true;showErr('#eClaim','');show('vClaim')}
+  else if(where==='home'){renderHome();show('vHome')}
+}
+
+/* Correo → código */
+$('#fMail').addEventListener('submit',async e=>{
+  e.preventDefault();const v=$('#mail').value.trim().toLowerCase();
+  if(!validMail(v))return showErr('#eMail','Revisa el correo: parece que falta la @ o el punto.');
+  showErr('#eMail','');const b=$('#bMail');busy(b,true);
+  try{await api('/codigo',{body:{email:v}});st.email=v;save();$('#cMail').textContent=v;$('#code').value='';showErr('#eCode','');show('vCode')}
+  catch(x){showErr('#eMail',x.mensaje)}finally{busy(b,false)}
+});
+$('#fCode').addEventListener('submit',async e=>{
+  e.preventDefault();const c=$('#code').value.replace(/\D/g,'');
+  if(c.length!==6)return showErr('#eCode','El código tiene 6 números.');
+  showErr('#eCode','');const b=$('#bCode');busy(b,true);
+  try{
+    const j=await api('/entrar',{body:{email:st.email,codigo:c},noAuthReset:true});
+    st.token=j.token;st.email=j.email||st.email;save();
+    await loadMe();ev('abrio_app');go('home');
+  }catch(x){showErr('#eCode',x.mensaje)}finally{busy(b,false)}
+});
+$('#code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)$('#fCode').requestSubmit()});
+$('#again').addEventListener('click',async e=>{e.preventDefault();
+  try{await api('/codigo',{body:{email:st.email}});toast('Te mandamos otro código.')}catch(x){toast(x.mensaje)}});
+$('#fClaim').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('#cmail').value.trim().toLowerCase(),r=$('#ref').value.replace(/\D/g,'');
+  if(!validMail(m))return showErr('#eClaim','Revisa el correo: parece que falta la @ o el punto.');
+  if(r.length<6)return showErr('#eClaim','Escribe la referencia completa del pago (al menos 6 números).');
+  showErr('#eClaim','');$('#claimNo').hidden=true;const b=$('#bClaim');busy(b,true);
+  try{
+    const j=await api('/reclamar',{body:{email:m,referencia:r}});
+    if(j.encontrado){st.email=m;save();$('#cMail').textContent=m;$('#code').value='';show('vCode');toast('¡La encontramos! Te mandamos el código a tu correo.')}
+    else $('#claimNo').hidden=false;
+  }catch(x){showErr('#eClaim',x.mensaje)}finally{busy(b,false)}
+});
+
+/* Aula */
+function card(x,mine){
+  const lk=!mine;
+  const tag=mine?(x.listo===false?'<span class="tag">Preparando</span>':'<span class="tag ok">✓ Tuyo</span>'):'<span class="tag lk">🔒 '+esc(x.precio||'')+'</span>';
+  const attr=mine?`data-kit="${esc(x.productId)}"`:`data-buy="${esc(x.productId)}"`;
+  return `<div class="it"><button class="cv${lk?' lock':''}" ${attr} aria-label="${esc(x.nombre)}">${art(x,mine)}${tag}<h3>${esc(shortName(x.nombre))}</h3></button>${mine?'':`<div class="meta"><span>${esc(LV[lvOf(x)])}</span><b>${esc(x.precio||'')}</b></div>`}</div>`;
+}
+function renderHome(){
+  const d=data||st.cache;if(!d)return;
+  const kits=d.kits||[],cat=(d.catalogo||[]);
+  const [u,dom]=String(d.email||st.email||'').split('@');
+  $('#hi').textContent=dom?`Hola, profe · ${u.slice(0,3)}•••@${dom}`:'Hola, profe';
+  $('#gMine').innerHTML=kits.map(k=>card(k,true)).join('');
+  $('#noKits').hidden=kits.length>0;
+  // Filtros y catálogo (lo que ya tiene no se ofrece)
+  const avail=cat.filter(x=>!x.tengo);
+  const lvs=['all',...Object.keys(LV).filter(l=>avail.some(x=>lvOf(x)===l))];
+  if(!lvs.includes(filter))filter='all';
+  $('#fl').innerHTML=lvs.map(l=>`<button data-f="${l}" aria-pressed="${filter===l}">${l==='all'?'Todos':LV[l]}</button>`).join('');
+  $('#gCat').innerHTML=avail.filter(x=>filter==='all'||lvOf(x)===filter).map(x=>card(x,false)).join('')||'<p class="mute">¡Ya tienes todo el catálogo!</p>';
+  renderSlot(d);renderGift(d);renderLadder(d);
+}
+/* Un solo pedido a la vez, y recién después de que vio su kit */
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function renderSlot(d){
+  const s=$('#slot');s.innerHTML='';
+  if(!st.seenKit||!(d.kits||[]).length)return;
+  const avisos=d.avisosActivos||st.avisos;
+  if(!avisos&&!st.giftNoPush){
+    if(isIOS&&!standalone){
+      s.innerHTML=`<div class="card navy"><h2>🎁 Tienes un regalo esperándote</h2><p>Guarda el aula en tu teléfono y activa los avisos: te regalamos la <b style="color:#fff">${esc(GIFT.t)}</b> para imprimir.</p><p style="margin:0">En Safari toca <b style="color:#fff">Compartir</b> → <b style="color:#fff">Agregar a inicio</b>, ábrela desde ahí y vuelve a esta tarjeta.</p></div>`;return;
+    }
+    s.innerHTML=`<div class="card navy"><h2>🎁 Activa los avisos y llévate un regalo</h2><p>Te avisamos cuando sumamos material nuevo a tu kit (máximo 2 avisos por semana). Al activarlos te regalamos la <b style="color:#fff">${esc(GIFT.t)}</b>: ${esc(GIFT.d.toLowerCase())}</p><button class="b3 full" id="bPush">Activar avisos y recibir mi regalo</button></div>`;
+    return;
+  }
+  const p=d.perfil||{};const q=QUESTIONS.find(q=>p[q.k]===undefined&&!(st.perfil||{})[q.k]);
+  if(q){
+    const n=QUESTIONS.indexOf(q)+1;
+    s.innerHTML=`<div class="card yel"><div class="mute" style="font-size:13px;font-weight:800">Pregunta ${n} de 3 · un toque</div><h2 style="margin-top:4px">${esc(q.q)}</h2><div class="row3" style="margin-top:12px"><button class="b1" data-ans="${q.k}|si">Sí</button><button class="b2" data-ans="${q.k}|tal_vez">Tal vez</button><button class="b2" data-ans="${q.k}|no">No</button></div></div>`;
+  }
+}
+function renderGift(d){
+  const g=$('#giftCard');const ok=d.avisosActivos||st.avisos||st.giftNoPush;
+  g.hidden=!ok;if(!ok)return;
+  g.innerHTML=`<section><div class="card"><h2>🎁 Tu regalo</h2><p>${esc(GIFT.t)}. ${esc(GIFT.d)}</p><a class="btn b3" href="${GIFT.file}" download data-gift="1">Descargar mi agenda (PDF)</a></div></section>`;
+}
+/* Escalera de ofertas por segmento */
+function renderLadder(d){
+  const L=$('#ladder');L.innerHTML='';
+  const seg=d.resumen&&d.resumen.segmento,kits=d.kits||[];
+  const avail=(d.catalogo||[]).filter(x=>!x.tengo);
+  if(!st.seenKit||!avail.length)return;
+  let html='';
+  if(seg==='un_kit'){
+    const lv=lvOf(kits[0]||{});
+    const pick=[...avail.filter(x=>lvOf(x)===lv),...avail.filter(x=>lvOf(x)!==lv)].slice(0,2);
+    html=`<section><div class="sh"><h2>Suma tu 2do kit</h2><p>Los profes que dan más de una materia empiezan por estos.</p></div><div class="offer">${pick.map(x=>card(x,false)).join('')}</div></section>`;
+  }else if(seg==='varios_kits'){
+    html=`<section><div class="card navy"><h2>Ya tienes ${kits.length} kits. ¿Vamos por el Mega Pack?</h2><p>Todas las asignaturas del catálogo en una sola compra, en tu misma aula. Pregúntale a Ana cuánto te queda.</p><button class="b3 full" data-mega="1">Quiero el Mega Pack</button></div></section>`;
+  }
+  L.innerHTML=html;
+  if(html&&!sentOffer){sentOffer=true;ev('vio_oferta',{destino:seg})}
+}
+function renderKit(id){
+  const k=(data.kits||[]).find(x=>x.productId===id);if(!k)return go('home');
+  const folders=(k.carpetas||[]).map(c=>`<a class="folder" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M2 6h7l2 2h11v12H2z" fill="#062657"/></svg></span><b>${esc(c.titulo)}</b><span class="go">Abrir ›</span></a>`).join('');
+  $('#kitMain').innerHTML=`<div class="kh"><div class="cv">${art(k,true)}<span class="tag ok">✓ Tuyo</span></div><div><h1>${esc(shortName(k.nombre))}</h1><p class="mute" style="margin:6px 0 0">${esc(k.nombre)}</p></div></div>
+  ${k.nota?`<div class="card yel" style="margin-top:0"><p style="margin:0">${esc(k.nota)}</p></div>`:''}
+  <section><div class="sh"><h2>Carpetas del kit</h2><p>Se abren en Google Drive. Desde ahí descargas o imprimes lo que necesites.</p></div>
+  ${k.listo&&folders?folders:`<div class="card"><h2>Estamos preparando tus carpetas</h2><p>Escríbele a Ana y te pasa el material mientras tanto.</p><a class="btn bw" href="#" data-wa="kit" data-pid="${esc(k.productId)}">Escribirle a Ana</a></div>`}</section>
+  <section><p class="mute" style="font-size:14px">¿Una carpeta no abre? Vuelve a tu aula y tócala de nuevo: los enlaces se renuevan solos.</p></section>`;
+}
+async function openKit(id){
+  if(!fresh()){try{await loadMe()}catch(x){return toast(x.mensaje)}}
+  renderKit(id);show('vKit');
+  ev('abrio_kit',{productId:id});
+  if(!st.seenKit){st.seenKit=1;save()}
+}
+function buySheet(x){
+  const ov=$('#ov');
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(x.nombre)}"><div class="top"><div class="cv">${art(x,false)}</div><div><div class="mute" style="font-weight:800;font-size:13px">${esc(LV[lvOf(x)])}</div><h2>${esc(shortName(x.nombre))}</h2></div></div><ul><li>Planificación y evaluaciones listas para usar</li><li>Word editable y PDF para imprimir</li><li>Se abre acá mismo, en tu aula, apenas Ana confirma tu pago</li></ul><div class="price">${esc(x.precio||'')}</div><button class="btn bw full" data-wabuy="${esc(x.productId)}">Lo quiero: escribirle a Ana</button><button class="b2 full" style="margin-top:8px" data-close="1">Ahora no</button></div>`;
+  ov.hidden=false;
+}
+
+/* Avisos */
+function b64ToU8(b){const p='='.repeat((4-b.length%4)%4);const s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0))}
+async function enablePush(btn){
+  if(!pushSupported()){st.giftNoPush=1;save();renderHome();return toast('Tu teléfono no permite avisos, igual te dejamos tu regalo abajo.')}
+  busy(btn,true);
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){busy(btn,false);return toast('Los avisos quedaron bloqueados. Puedes activarlos en los ajustes del navegador, en Notificaciones.')}
+    const reg=await navigator.serviceWorker.ready;
+    const {publicKey}=await api('/avisos/clave');
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(publicKey)});
+    const j=sub.toJSON();
+    await api('/avisos',{body:{endpoint:j.endpoint,keys:{p256dh:j.keys.p256dh,auth:j.keys.auth}}});
+    st.avisos=1;save();if(data)data.avisosActivos=true;
+    renderHome();toast('¡Listo! Avisos activados. Tu regalo está abajo.');
+    setTimeout(()=>{const g=$('#giftCard');g&&g.scrollIntoView({behavior:'smooth',block:'center'})},300);
+  }catch(x){busy(btn,false);toast(x.mensaje||'No pudimos activar los avisos en este teléfono.')}
+}
+
+/* Toques */
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const g=t.closest('[data-go]');if(g){e.preventDefault();return go(g.dataset.go)}
+  const k=t.closest('[data-kit]');if(k)return openKit(k.dataset.kit);
+  const b=t.closest('[data-buy]');if(b){const x=((data||st.cache).catalogo||[]).find(c=>c.productId===b.dataset.buy);if(x){buySheet(x);ev('toco_oferta',{productId:x.productId,destino:'ficha'})}return}
+  const wb=t.closest('[data-wabuy]');if(wb){const x=((data||st.cache).catalogo||[]).find(c=>c.productId===wb.dataset.wabuy);
+    ev('toco_oferta',{productId:x.productId,destino:'whatsapp'});openWa(x.productId,`Hola Ana, estoy interesado en el kit de ${shortName(x.nombre)}. Lo vi en mi aula (${st.email||''}).`);$('#ov').hidden=true;return}
+  if(t.closest('[data-mega]')){ev('toco_oferta',{productId:'mega_pack',destino:'whatsapp'});return openWa(null,`Hola Ana, estoy interesado en el Mega Pack. Ya tengo kits en mi aula (${st.email||''}).`)}
+  const w=t.closest('[data-wa]');if(w){e.preventDefault();const pid=w.dataset.pid||null;
+    return openWa(pid,w.dataset.wa==='kit'?`Hola Ana, entré a mi aula (${st.email||''}) y mi kit todavía no tiene carpetas.`:`Hola Ana, necesito ayuda para entrar a mi aula Recursea${st.email?' ('+st.email+')':''}.`)}
+  if(t.id==='bPush')return enablePush(t);
+  const a=t.closest('[data-ans]');if(a){const [key,v]=a.dataset.ans.split('|');st.perfil={...(st.perfil||{}),[key]:v};save();
+    if(data){data.perfil={...(data.perfil||{}),[key]:v}}
+    api('/perfil',{body:{[key]:v}}).catch(()=>{});renderSlot(data||st.cache);toast('¡Gracias, profe!');return}
+  if(t.closest('[data-gift]'))ev('descargo_regalo');
+  const f=t.closest('[data-f]');if(f){filter=f.dataset.f;renderHome();return}
+  const x=t.closest('[data-x]');if(x){$('#'+x.dataset.x).hidden=true;st.iosTipSeen=1;save();return}
+  if(t.closest('[data-close]')||t.id==='ov')$('#ov').hidden=true;
+  if(t.closest('.folder'))ev('abrio_carpeta_app',{destino:t.closest('.folder').querySelector('b').textContent});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true});
+$('#out').addEventListener('click',async e=>{e.preventDefault();try{await api('/salir',{body:{}})}catch(x){}logoutLocal()});
+function logoutLocal(){const em=st.email;st={email:em};save();data=null;go('mail')}
+
+/* Instalar */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#bInstall').hidden=false});
+$('#bInstall').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('#bInstall').hidden=true});
+addEventListener('appinstalled',()=>{ev('instalo_app');$('#bInstall').hidden=true});
+if(isIOS&&!standalone&&!st.iosTipSeen)$('#iosTip').hidden=false;
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* Arranque */
+(async()=>{
+  if(!st.token){$('#mail').value=new URLSearchParams(location.search).get('correo')||st.email||'';return show('vMail')}
+  if(st.cache){renderHome();show('vHome')}
+  try{await loadMe();renderHome();show('vHome');ev('abrio_app')}
+  catch(x){if(!st.token)return;if(!st.cache){toast(x.mensaje);show('vMail')}else toast(x.offline?'Sin conexión: te mostramos lo último que vimos.':x.mensaje)}
+})();
+})();
+</script>
+</body>
+</html>
