@@ -179,7 +179,18 @@ const QUESTIONS=[
  {k:'sistemas',q:'¿Te gustaría un sistema que te ordene notas, asistencia y representantes sin papeles?'}
 ];
 const GIFT={t:'Agenda del docente · enero a julio 2027',d:'Calendario mes a mes, planificación semanal, asistencia, notas por momento y reunión con representantes. 14 hojas para imprimir.',file:'regalo-agenda-docente-2027.pdf'};
-const KEY='recursea-aula';
+/* Modo de prueba (?prueba): datos de muestra, sin tocar el CRM. Catálogo real del 27-12, sin enlaces. */
+const DEMO=/[?&](prueba|demo)\b/.test(location.search);
+const KEY=DEMO?'recursea-aula-prueba':'recursea-aula';
+const DEMO_CAT=[["1787716961409","Mega Kit Docente de Matemática · Bachillerato Venezuela","7.250 Bs.","bachillerato"],["1787748772304","Mega Kit Docente de Física · Bachillerato Venezuela","7.250 Bs.","bachillerato"],["1788286204332","Kit de Inglés · Bachillerato Venezuela","7.250 Bs.","bachillerato"],["1788402206916","Kit Docente de Química","7.250 Bs.","bachillerato"],["1788829369940","Kit de Biología","7.250 Bs.","bachillerato"],["1789044171919","Docente de Educación Inicial y Preescolar","7.250 Bs.","preescolar"],["1789698841265","Kit Bíblico Infantil","7.250 Bs.","especial"],["1790184693999","Mega Kit Docente de Robótica y Computación","7.250 Bs.","bachillerato"],["1790273470028","Kit de Castellano y Literatura","7.250 Bs.","bachillerato"],["1791595046030","Mega Kit Docente de GHC y FSN","7.250 Bs.","bachillerato"],["1795455020580","Mega Kit Docente de Educación Física · Secundaria","7.250 Bs.","bachillerato"],["1795463803032","Megakit Maestra Integral de Primaria · 1° a 6° Grado","7.250 Bs.","primaria"],["1795614276424","Mega Kit de Inglés para Primaria · 1° a 6° Grado","7.250 Bs.","primaria"],["1795785671451","Mega Kit de Educación Física Primaria · 1° a 6° Grado","7.250 Bs.","primaria"],["1797867341963","Mega Kit Docente de Arte y Patrimonio + Orientación y Convivencia · Secundaria","7.250 Bs.","bachillerato"],["1798130645649","Pack Visual: Inglés en Mapas Mentales (A1 a C2)","7.250 Bs.","idiomas aprender autodidacta"]];
+const DEMO_FOLDERS={"1797867341963":["Bienvenida y ruta del kit","Arte y Patrimonio · 1er año","Arte y Patrimonio · 2do año","Orientación y Convivencia · 1er año","Orientación y Convivencia · 2do año","Orientación y Convivencia · 3er año","Orientación y Convivencia · 4to año","Orientación y Convivencia · 5to año","Carpeta administrativa del profesor guía","Regalos exclusivos del docente"],"1787716961409":["Planificación por momentos","Evaluaciones con solucionario","Fichas de trabajo","Regalos"],"1791595046030":["Planificación por momentos","Evaluaciones con solucionario","Mapas y láminas","Regalos"]};
+function demoYo(){
+  const owned=st.demoKits||['1797867341963'];
+  const kits=owned.map(id=>{const c=DEMO_CAT.find(x=>x[0]===id);return {productId:id,nombre:c[1],categoria:c[3],nivel:null,portada:null,desde:'2026-12-01',nota:null,listo:true,carpetas:(DEMO_FOLDERS[id]||['Material del kit']).map(t=>({titulo:t,url:'#prueba'}))}});
+  return {email:'profe.prueba@recurseapro.online',perfil:st.demoPerfil||null,avisosActivos:!!st.avisos,
+    resumen:{kits:kits.length,segmento:kits.length>1?'varios_kits':'un_kit',primeraCompra:'2026-12-01'},kits,
+    catalogo:DEMO_CAT.map(c=>({productId:c[0],nombre:c[1],precio:c[2],categoria:c[3],nivel:null,portada:null,link:null,tengo:owned.includes(c[0])}))};
+}
 
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -191,6 +202,13 @@ const richMedia=!conn.saveData&&!/2g/.test(conn.effectiveType||'');
 
 /* ---------- servidor ---------- */
 async function api(path,opt={}){
+  if(DEMO){
+    if(path==='/yo')return demoYo();
+    if(path==='/entrar')return {token:'prueba',email:'profe.prueba@recurseapro.online'};
+    if(path==='/reclamar')return {ok:true,encontrado:true};
+    if(path==='/perfil'){st.demoPerfil={...(st.demoPerfil||{}),...opt.body};save()}
+    return {ok:true};
+  }
   const h={'Content-Type':'application/json'};if(st.token)h.Authorization='Bearer '+st.token;
   let r;
   try{r=await fetch(API+path,{method:opt.method||(opt.body?'POST':'GET'),headers:h,body:opt.body?JSON.stringify(opt.body):undefined})}
@@ -370,6 +388,7 @@ function buySheet(x){
 /* Avisos */
 function b64ToU8(b){const p='='.repeat((4-b.length%4)%4);const s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0))}
 async function enablePush(btn){
+  if(DEMO){st.avisos=1;save();renderHome();toast('Modo de prueba: avisos simulados. Tu regalo está abajo.');return}
   if(!pushSupported()){st.giftNoPush=1;save();renderHome();return toast('Tu teléfono no permite avisos, igual te dejamos tu regalo abajo.')}
   busy(btn,true);
   try{
@@ -406,6 +425,9 @@ document.addEventListener('click',e=>{
   const f=t.closest('[data-f]');if(f){filter=f.dataset.f;renderHome();return}
   const x=t.closest('[data-x]');if(x){$('#'+x.dataset.x).hidden=true;st.iosTipSeen=1;save();return}
   if(t.closest('[data-close]')||t.id==='ov')$('#ov').hidden=true;
+  if(DEMO&&t.closest('.folder')){e.preventDefault();return toast('Modo de prueba: en la app real esto abre la carpeta en Google Drive.')}
+  const dk=t.closest('[data-demok]');if(dk){st.demoKits=dk.dataset.demok.split(',');st.seenKit=0;save();data=null;loadMe().then(()=>{renderHome();scrollTo(0,0)});return}
+  if(t.closest('[data-demoreset]')){localStorage.removeItem(KEY);location.reload();return}
   if(t.closest('.folder'))ev('abrio_carpeta_app',{destino:t.closest('.folder').querySelector('b').textContent});
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true});
@@ -421,6 +443,13 @@ if(isIOS&&!standalone&&!st.iosTipSeen)$('#iosTip').hidden=false;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* Arranque */
+if(DEMO){
+  const bn=document.createElement('div');
+  bn.style.cssText='background:#fff3c4;color:#5c3d00;padding:10px 16px;font-size:14px;border-bottom:1px solid #f3dd84';
+  bn.innerHTML='<b>Modo de prueba</b>: datos de muestra, no toca el CRM ni manda nada. Ver como profe con: <a href="#" data-demok="1797867341963">1 kit</a> · <a href="#" data-demok="1797867341963,1787716961409,1791595046030">3 kits</a> · <a href="#" data-demoreset="1">empezar de cero</a>';
+  $('#vHome').prepend(bn);
+  st.token=st.token||'prueba';save();
+}
 (async()=>{
   if(!st.token){$('#mail').value=new URLSearchParams(location.search).get('correo')||st.email||'';return show('vMail')}
   if(st.cache){renderHome();show('vHome')}
