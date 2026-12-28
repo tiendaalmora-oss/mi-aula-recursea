@@ -482,6 +482,10 @@ const FICON='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M2 6h7l2 2
 const TIPO={pdf:['PDF','#e0465e'],docx:['Word','#1e6bd6'],doc:['Word','#1e6bd6'],xlsx:['Excel','#2f9e6d'],xls:['Excel','#2f9e6d'],pptx:['PPT','#e8742c'],html:['App','#ff7a59'],jpg:['Foto','#8e5bd6'],png:['Foto','#8e5bd6'],mp4:['Video','#56627f']};
 const fsize=b=>!b?'':b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const hasFiles=k=>(k.carpetas||[]).some(c=>Array.isArray(c.archivos)&&c.archivos.length);
+/* Carpetas grandes (decisión de Roberto 28-12): con más de BIG documentos no se listan en la app,
+   el botón abre la carpeta entera en Drive para que la página no quede tan larga. */
+const BIG=30;
+const isBig=c=>Array.isArray(c.archivos)&&c.archivos.length>BIG&&!!c.url;
 function crumbs(parts){return `<nav class="crumbs" aria-label="Dónde estás">${parts.map((p,i)=>i===parts.length-1?`<b>${esc(p[0])}</b>`:`<a href="#" data-nav="${p[1]}">${esc(p[0])}</a>`).join('<span>›</span>')}</nav>`}
 function renderFolder(id,ci){
   const k=(data.kits||[]).find(x=>x.productId===id);const c=k&&(k.carpetas||[])[ci];
@@ -497,7 +501,7 @@ function renderFolder(id,ci){
     return `<div class="file fx">${info}<span class="fmts">${fm.map(f=>`<a class="fmt" href="${esc(f.url)}" target="_blank" rel="noopener" data-doc="${esc(a.titulo+' · '+f.etiqueta)}" style="--c:${ti(f.tipo)[1]}">${esc(f.etiqueta)}${f.bytes?`<i>${fsize(f.bytes)}</i>`:''}</a>`).join('')}</span></span></div>`};
   const many=groups.length>1||groups[0];
   const ndocs=g=>c.archivos.filter(a=>G(a)===g).length;
-  const okc=(k.carpetas||[]).map((x,i)=>Array.isArray(x.archivos)&&x.archivos.length?i:-1).filter(i=>i>=0),pos=okc.indexOf(ci);
+  const okc=(k.carpetas||[]).map((x,i)=>Array.isArray(x.archivos)&&x.archivos.length&&!isBig(x)?i:-1).filter(i=>i>=0),pos=okc.indexOf(ci);
   const prev=pos>0?okc[pos-1]:null,next=pos>=0&&pos<okc.length-1?okc[pos+1]:null;
   $('#kBack').textContent='← Volver al kit';
   $('#kitMain').innerHTML=`${crumbs([['Mi aula','#'],[shortName(k.nombre),'#kit/'+id],[c.titulo,'']])}
@@ -513,7 +517,9 @@ function renderKit(id){
   $('#kBack').textContent='← Volver a mi aula';
   const nav=hasFiles(k);
   // Kit con documentos: no se muestra ninguna carpeta que abra Drive entero (ej. "Abrir el kit completo")
-  const folders=(k.carpetas||[]).map((c,ci)=>nav&&!(Array.isArray(c.archivos)&&c.archivos.length)?'':Array.isArray(c.archivos)&&c.archivos.length
+  const folders=(k.carpetas||[]).map((c,ci)=>nav&&!(Array.isArray(c.archivos)&&c.archivos.length)?'':isBig(c)
+    ?`<a class="folder" href="${esc(c.url)}" target="_blank" rel="noopener" data-doc="${esc('Carpeta completa · '+c.titulo)}"><span class="ic">${FICON}</span><span><b>${esc(c.titulo)}</b><small>${esc([c.descripcion,c.archivos.length+' documentos · se abre en Google Drive'].filter(Boolean).join(' · '))}</small></span><span class="go">Abrir ›</span></a>`
+    :Array.isArray(c.archivos)&&c.archivos.length
     ?`<button class="folder" data-nav="#kit/${esc(id)}/${ci}"><span class="ic">${FICON}</span><span><b>${esc(c.titulo)}</b><small>${esc([c.descripcion,c.archivos.length+' documentos'].filter(Boolean).join(' · '))}</small></span><span class="go">Ver ›</span></button>`
     :`<a class="folder" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="ic">${FICON}</span><span><b>${esc(c.titulo)}</b></span><span class="go">Abrir ›</span></a>`).join('');
   const av=(data&&data.avisosActivos)||st.avisos||st.giftNoPush;
