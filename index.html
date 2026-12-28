@@ -118,9 +118,9 @@ button.folder{width:100%;font:inherit;text-align:left;cursor:pointer}
 @media(min-width:700px){.bnS{aspect-ratio:3.1/1}.bnV{width:42%}.bnV.fan img{height:104%;bottom:-16%}.bnV.fan .f0{right:46%}.bnV.fan .f1{right:6%}.bnV.fan .f2{right:24%;height:110%;bottom:-6%}}
 .bnS::before{content:"";position:absolute;z-index:0;width:70%;aspect-ratio:1;border-radius:50%;right:-18%;top:-45%;background:rgba(255,255,255,.14)}
 .bnS::after{content:"";position:absolute;z-index:0;width:34%;aspect-ratio:1;border-radius:50%;left:38%;bottom:-30%;background:rgba(255,255,255,.07)}
-.bnX{position:relative;z-index:2;flex:0 0 58%;max-width:58%;padding:14px 4px 16px 18px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.bnX{position:relative;z-index:2;flex:0 0 60%;max-width:60%;padding:12px 4px 14px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .bnK{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
-.bnS h3{color:inherit;margin:2px 0 0;font-size:clamp(17px,5vw,30px);line-height:1.06;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+.bnS h3{color:inherit;margin:2px 0 0;font-size:clamp(16px,4.6vw,30px);line-height:1.06;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
 .bnS p{margin:0;font-size:clamp(12px,3.3vw,15px);line-height:1.3;opacity:.95}
 .bnS p s{opacity:.7}.bnS p b{font-weight:800}
 .bnC{align-self:flex-start;margin-top:6px;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:800;background:var(--y);color:var(--navy);cursor:pointer;box-shadow:0 4px 12px -4px rgba(0,0,0,.35);white-space:nowrap}
@@ -137,6 +137,11 @@ button.folder{width:100%;font:inherit;text-align:left;cursor:pointer}
 .t-y{background:linear-gradient(115deg,#fdc602 0,#ffd94a 100%);color:var(--navy)}.t-y .bnK{background:rgba(6,38,87,.1)}.t-y .bnC{background:var(--navy);color:#fff}
 .t-coral{background:linear-gradient(115deg,#f2643f 0,#ff8f63 100%)}.t-coral .bnC{background:#fff;color:#c2410c}
 .t-cream{background:linear-gradient(115deg,#fff1cf 0,#ffe39b 100%);color:var(--navy)}.t-cream .bnK{background:rgba(6,38,87,.09)}.t-cream .bnC{background:var(--navy);color:#fff}.t-cream::before{background:rgba(255,255,255,.45)}
+.t-reyes{background:radial-gradient(90% 120% at 80% 10%,#5b3aa8 0,#34206e 45%,#1b1240 100%)}.t-reyes::before{background:rgba(255,214,90,.08)}.t-reyes .bnK{background:rgba(255,214,90,.2);color:#ffe28a}.t-reyes h3{color:#ffe28a}
+.bnV.ry{display:grid;place-items:center;padding:6px 8px 0 0}.bnV.ry svg{width:100%;height:100%}
+.bnV.ry .tw{transform-origin:140px 24px;animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.bnV.ry .tw{animation:none}}
 .t-ok{background:linear-gradient(115deg,#23845a 0,#3bb47e 100%)}.t-ok .bnC{background:#fff;color:#1d6e4b}
 .bnA{position:absolute;top:50%;z-index:3;width:36px;height:36px;margin-top:-18px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--navy);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 14px -4px rgba(0,0,0,.35);opacity:0;transition:opacity .2s}
 .bnA.l{left:10px}.bnA.r{right:10px}.bn:hover .bnA,.bnA:focus-visible{opacity:1}
@@ -450,6 +455,9 @@ function bannerSlides(d){
       p:`<s>${esc(x.precio)}</s> <b>${esc(promoPrice(x))}</b> · ${days<=1?'último día':'quedan '+days+' días'}`,
       cta:'Elegir mi kit',act:'data-jump="catSec"',v:'fan',imgs:pick.slice(0,3).map(imgOf)});
   }
+  // Especial Día de Reyes (6 de enero, último día de la promo): adorno, la promo sigue siendo "de fin de año"
+  if(promoOn()&&pick.length)S.push({k:'reyes',t:'reyes',kick:'Especial Día de Reyes',h:'Los Reyes traen tu kit a mitad de precio',
+    p:'Promo de fin de año · hasta el 6 de enero',cta:'Elegir mi kit',act:'data-jump="catSec"',v:'reyes'});
   const th=['y','coral'];
   pick.slice(promoOn()?1:0,(promoOn()?1:0)+2).forEach((x,i)=>{const pp=promoPrice(x);
     S.push({k:'kit',t:th[i%2],kick:LVN[lvOf(x)],h:'Mega Kit de '+shortName(x.nombre),
@@ -465,6 +473,12 @@ function slideVis(s){
   if(s.v==='fan')return `<div class="bnV fan">${s.imgs.map((u,i)=>`<img src="${esc(u)}" alt="" decoding="async" class="f${i}">`).join('')}</div>`;
   if(s.v==='one')return `<div class="bnV one"><img src="${esc(s.imgs[0])}" alt="" decoding="async"></div>`;
   if(s.v==='tools')return `<div class="bnV tl">${TOOLS.slice(0,6).map(t=>`<i>${t.i}</i>`).join('')}</div>`;
+  if(s.v==='reyes'){const cr=(x,y,w,c)=>`<g transform="translate(${x} ${y}) scale(${w})"><path d="M-30 18 L-34 -14 L-17 2 L0 -24 L17 2 L34 -14 L30 18 Z" fill="${c}" stroke="#7a4a00" stroke-width="1.5" stroke-linejoin="round"/><rect x="-31" y="18" width="62" height="9" rx="3" fill="#e0a21a" stroke="#7a4a00" stroke-width="1.5"/><circle cx="0" cy="-24" r="4" fill="#fff4c2"/><circle cx="-34" cy="-14" r="3.4" fill="#fff4c2"/><circle cx="34" cy="-14" r="3.4" fill="#fff4c2"/><circle cx="0" cy="9" r="4.2" fill="#d6336c"/><circle cx="-17" cy="10" r="3" fill="#2f9e6d"/><circle cx="17" cy="10" r="3" fill="#1e6bd6"/></g>`;
+    return `<div class="bnV ry"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><radialGradient id="glw"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#ffd54a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/></radialGradient><linearGradient id="gld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f2b01e"/></linearGradient></defs>
+      <circle class="tw" cx="140" cy="24" r="30" fill="url(#glw)"/><path class="tw" d="M140 6 L144 20 L158 24 L144 28 L140 42 L136 28 L122 24 L136 20 Z" fill="#fff8d6"/>
+      <path d="M140 42 L96 104" stroke="#ffe7a0" stroke-width=".8" stroke-dasharray="2 4" opacity=".6"/>
+      ${cr(62,86,.78,'url(#gld)')}${cr(150,84,.72,'url(#gld)')}${cr(106,76,1,'url(#gld)')}
+      <circle cx="30" cy="20" r="1.2" fill="#fff"/><circle cx="182" cy="62" r="1.4" fill="#fff"/><circle cx="96" cy="14" r="1" fill="#fff"/><circle cx="18" cy="70" r="1" fill="#fff" opacity=".7"/><circle cx="188" cy="12" r="1" fill="#fff" opacity=".8"/></svg></div>`}
   return `<div class="bnV bl"><i>🔔</i></div>`;
 }
 function renderPromo(d){
